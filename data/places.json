@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "coordSystem": "GCJ-02",
+  "siteUrl": "https://wilsonping.github.io/winston-map/",
+  "updatedAt": "2026-12-16T20:15:00+08:00",
+  "places": [
+    {
+      "id": "unnc-campus",
+      "name": "宁波诺丁汉大学 (UNNC)",
+      "status": "visited",
+      "category": "校园",
+      "lat": 29.8021,
+      "lng": 121.5635,
+      "date": "2026-09-01",
+      "note": "示例点位 · 主校区日常"
+    },
+    {
+      "id": "ningbo-tianyi",
+      "name": "宁波天一广场",
+      "status": "wishlist",
+      "category": "游玩",
+      "lat": 29.8732,
+      "lng": 121.5553,
+      "date": "2026-12-16",
+      "note": "示例点位 · 宁波市中心商圈与夜景"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b2238"/>
+      <stop offset="55%" stop-color="#14192b"/>
+      <stop offset="100%" stop-color="#0d111f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="46%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <!-- Subtle map grid lines -->
+  <g stroke="rgba(255,255,255,0.08)" stroke-width="3" fill="none">
+    <path d="M0 156 L512 118"/>
+    <path d="M0 338 L512 372"/>
+    <path d="M148 0 L192 512"/>
+    <path d="M356 0 L318 512"/>
+  </g>
+  <!-- Dashed route curve -->
+  <path d="M132 376 C196 312, 304 338, 378 270" stroke="#fbbf24" stroke-width="9" stroke-linecap="round" stroke-dasharray="14 16" fill="none" opacity="0.9"/>
+  <circle cx="132" cy="376" r="14" fill="#fbbf24"/>
+  <circle cx="378" cy="270" r="11" fill="#38bdf8"/>
+  <!-- Main map pin -->
+  <path d="M256 100 C191 100 138 152 138 216 C138 296 240 388 250 397 C253.5 400 258.5 400 262 397 C272 388 374 296 374 216 C374 152 321 100 256 100 Z" fill="url(#pin)"/>
+  <circle cx="256" cy="212" r="44" fill="#0f172a"/>
+  <circle cx="256" cy="212" r="20" fill="#f8fafc"/>
+</svg>
