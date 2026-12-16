@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>NINGNING&amp;DOG</title>
-  <meta name="description" content="标记去过与想去的地方，支持两点测距与移动端快速记录" />
-  <meta name="theme-color" content="#0f172a" />
+  <title>NINGNING&amp;DOG // FOOTPRINT RADAR</title>
+  <meta name="description" content="标记去过与想去的地方，支持 GPS 两点测距与移动端快速记录" />
+  <meta name="theme-color" content="#0b0c0e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NINGNING&amp;DOG" />
@@ -17,128 +17,158 @@
 </head>
 <body>
   <!-- Full-bleed Map Canvas -->
-  <div id="map" aria-label="足迹地图"></div>
+  <div id="map" class="map-mode-radar" aria-label="足迹地图"></div>
 
-  <!-- Password Lock Overlay -->
+  <!-- GTA V Pause / Loading Style Password Lock Overlay -->
   <div id="lock-overlay" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
-    <div class="lock-card glass">
-      <div class="lock-icon" aria-hidden="true">
-        <img src="assets/icon.svg" alt="" width="56" height="56" />
+    <div class="lock-grid-bg" aria-hidden="true"></div>
+    <div class="lock-card hud-panel">
+      <div class="lock-top-bar">
+        <span class="lock-sys-tag">RADAR // LOCKED</span>
+        <span class="lock-sys-code">GCJ-02</span>
       </div>
-      <h1 id="lock-title" class="lock-title">NINGNING&amp;DOG</h1>
-      <p class="lock-sub">私密足迹与测距空间 · 请输入访问密码</p>
+      <div class="lock-head">
+        <h1 id="lock-title" class="lock-title">NINGNING&amp;DOG</h1>
+        <p class="lock-sub">FOOTPRINT RADAR // ACCESS REQUIRED</p>
+      </div>
       <form id="lock-form" class="lock-form" autocomplete="off">
+        <label class="sr-only" for="lock-input">访问密码</label>
         <input
           id="lock-input"
           type="password"
           class="lock-input"
-          placeholder="输入访问密码"
+          placeholder="ENTER PASSCODE"
           autocomplete="current-password"
           autocapitalize="off"
           autocorrect="off"
           spellcheck="false"
           required
         />
-        <button type="submit" class="btn primary lock-submit">解锁进入</button>
+        <button type="submit" class="gta-btn inverted lock-submit">ENTER MAP</button>
       </form>
       <div id="lock-error" class="lock-error" role="alert" aria-live="polite"></div>
-      <div class="lock-footnote">解锁后将在本设备记住状态，随时可点击顶部锁定</div>
+      <div class="lock-footer">
+        <span class="gta-spinner" aria-hidden="true"></span>
+        <span class="lock-footnote">LOCAL SESSION AUTH · 解锁后将在本设备记住</span>
+      </div>
     </div>
   </div>
 
   <!-- App Chrome (visible after unlock) -->
   <div id="app-ui" class="app-ui hidden">
-    <!-- Top Floating Bar -->
-    <header class="top-bar">
-      <div class="brand-pill glass">
-        <div class="brand-title">NINGNING&amp;DOG</div>
-        <div class="stat-chips" id="stat-chips">
-          <span class="stat-chip visited">去过 <strong id="cnt-visited">0</strong></span>
-          <span class="stat-chip wishlist">想去 <strong id="cnt-wishlist">0</strong></span>
+    <!-- Top GTA V Pause Menu Header -->
+    <header class="hud-header">
+      <div class="hud-topbar">
+        <div class="hud-brand">
+          <span class="brand-blip" aria-hidden="true"></span>
+          <span class="brand-title">NINGNING&amp;DOG</span>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-stats" id="stat-chips">
+            <button type="button" class="hud-stat visited" data-quick-status="visited" title="查看去过">
+              <span class="hud-stat-label">VISITED</span>
+              <strong id="cnt-visited" class="hud-stat-val">0</strong>
+            </button>
+            <button type="button" class="hud-stat wishlist" data-quick-status="wishlist" title="查看想去">
+              <span class="hud-stat-label">WISHLIST</span>
+              <strong id="cnt-wishlist" class="hud-stat-val">0</strong>
+            </button>
+          </div>
+          <button type="button" id="btn-lock" class="hud-lock-btn" title="锁定访问" aria-label="锁定访问">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </button>
         </div>
       </div>
 
-      <div class="top-actions">
-        <button type="button" id="btn-measure" class="action-pill glass" title="两点测距模式">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
-          <span>测距</span>
+      <!-- Pause Menu Segmented Navigation Strip -->
+      <nav class="hud-menu" aria-label="主功能菜单">
+        <button type="button" id="tab-map" class="hud-tab active">
+          <span>MAP</span>
         </button>
-        <button type="button" id="btn-add" class="action-pill primary" title="在地图上标记新地点">
-          <svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>标记</span>
+        <button type="button" id="tab-places" class="hud-tab">
+          <span>BLIPS</span>
+          <span class="hud-tab-cn">清单</span>
         </button>
-        <button type="button" id="btn-lock" class="icon-pill glass" title="锁定访问" aria-label="锁定访问">
-          <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <button type="button" id="btn-measure" class="hud-tab" title="GPS 两点测距模式">
+          <span>GPS</span>
+          <span class="hud-tab-cn">测距</span>
         </button>
-      </div>
+        <button type="button" id="btn-add" class="hud-tab" title="在地图上标记新地点">
+          <span>+ PIN</span>
+          <span class="hud-tab-cn">标记</span>
+        </button>
+      </nav>
     </header>
 
     <!-- Floating Right Controls: Basemap Switcher + Fit All -->
     <div class="map-controls">
-      <div class="layer-switch glass" role="group" aria-label="切换底图">
-        <button type="button" class="layer-btn active" data-layer="amap">标准</button>
-        <button type="button" class="layer-btn" data-layer="satellite">卫星</button>
-        <button type="button" class="layer-btn" data-layer="osm">OSM</button>
+      <div class="layer-switch hud-panel" role="group" aria-label="切换底图">
+        <button type="button" class="layer-btn active" data-layer="radar">RADAR</button>
+        <button type="button" class="layer-btn" data-layer="satellite">SATELLITE</button>
+        <button type="button" class="layer-btn" data-layer="atlas">ATLAS</button>
       </div>
-      <button type="button" id="btn-fit" class="icon-pill glass" title="总览全部足迹" aria-label="总览全部足迹">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+      <button type="button" id="btn-fit" class="hud-sq-btn hud-panel" title="总览全部足迹" aria-label="总览全部足迹">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/><circle cx="12" cy="12" r="2.2"/></svg>
       </button>
     </div>
 
     <!-- Pick-on-Map Mode Hint Banner -->
-    <div id="pick-banner" class="mode-banner glass hidden">
+    <div id="pick-banner" class="mode-banner hud-panel hidden">
       <div class="mode-banner-text">
         <span class="pulse-dot"></span>
-        <span>点击地图任意位置放置新地点图钉</span>
+        <span>DROP PIN // 点击地图任意位置放置新标点</span>
       </div>
-      <button type="button" id="btn-cancel-pick" class="mini-btn">取消</button>
+      <button type="button" id="btn-cancel-pick" class="mini-btn">CANCEL</button>
     </div>
 
-    <!-- Measure Result Floating Card -->
-    <section id="measure-card" class="measure-card glass hidden" aria-live="polite">
+    <!-- GPS Waypoint Measure HUD Card -->
+    <section id="measure-card" class="measure-card hud-panel hidden" aria-live="polite">
       <div class="measure-head">
         <div class="measure-title">
-          <span class="measure-dot"></span>
-          <span>两点测距</span>
+          <span class="measure-diamond" aria-hidden="true"></span>
+          <span>GPS WAYPOINT</span>
         </div>
         <div class="measure-head-acts">
-          <button type="button" id="btn-measure-clear" class="mini-btn">清除重测</button>
-          <button type="button" id="btn-measure-exit" class="mini-btn ghost">退出</button>
+          <button type="button" id="btn-measure-clear" class="mini-btn purple">CLEAR</button>
+          <button type="button" id="btn-measure-exit" class="mini-btn ghost">EXIT</button>
         </div>
       </div>
       <div id="measure-body" class="measure-body"></div>
     </section>
 
-    <!-- Bottom Collapsible Drawer -->
-    <aside id="drawer" class="drawer glass collapsed" aria-label="足迹列表">
+    <!-- Bottom Collapsible Blips Index Drawer -->
+    <aside id="drawer" class="drawer hud-panel collapsed" aria-label="足迹列表">
       <button type="button" id="drawer-handle" class="drawer-handle" aria-expanded="false">
-        <span class="handle-bar"></span>
         <div class="drawer-head-row">
-          <span class="drawer-heading" id="drawer-heading">足迹清单 · 0 处</span>
-          <span class="drawer-chevron" id="drawer-chevron">展开 ▴</span>
+          <span class="drawer-heading" id="drawer-heading">BLIPS INDEX // 0 LOCATIONS</span>
+          <span class="drawer-chevron" id="drawer-chevron">OPEN ▴</span>
         </div>
       </button>
 
       <div class="drawer-content">
         <!-- Local Staged Sync Bar -->
         <div id="local-sync-bar" class="local-sync-bar hidden">
-          <span id="local-sync-text">有 0 条本地暂存地点</span>
-          <button type="button" id="btn-copy-all-local" class="mini-btn primary">复制给 Winston 同步</button>
+          <span id="local-sync-text">LOCAL STAGED: 0</span>
+          <button type="button" id="btn-copy-all-local" class="mini-btn purple">复制给 WINSTON 同步</button>
         </div>
 
-        <!-- Status Filter -->
+        <!-- Status Filter (GTA Pause Tabs) -->
         <div class="seg-control" id="status-filter" role="tablist">
-          <button type="button" class="seg-btn active" data-status="all">全部</button>
-          <button type="button" class="seg-btn" data-status="visited">去过</button>
-          <button type="button" class="seg-btn" data-status="wishlist">想去</button>
+          <button type="button" class="seg-btn active" data-status="all">ALL 全部</button>
+          <button type="button" class="seg-btn visited" data-status="visited">VISITED 去过</button>
+          <button type="button" class="seg-btn wishlist" data-status="wishlist">WISHLIST 想去</button>
         </div>
 
         <!-- Category Filter -->
         <div class="cat-scroll" id="category-filter">
-          <button type="button" class="cat-pill active" data-category="all">全部分类</button>
+          <button type="button" class="cat-pill active" data-category="all">全部</button>
           <button type="button" class="cat-pill" data-category="校园">校园</button>
           <button type="button" class="cat-pill" data-category="美食">美食</button>
           <button type="button" class="cat-pill" data-category="游玩">游玩</button>
+          <button type="button" class="cat-pill" data-category="景点">景点</button>
+          <button type="button" class="cat-pill" data-category="购物">购物</button>
+          <button type="button" class="cat-pill" data-category="住宿">住宿</button>
           <button type="button" class="cat-pill" data-category="旅行">旅行</button>
           <button type="button" class="cat-pill" data-category="其他">其他</button>
         </div>
@@ -147,7 +177,7 @@
         <div id="places-list" class="places-list"></div>
 
         <div class="drawer-foot">
-          <span>坐标系：GCJ-02（高德无偏移）</span>
+          <span>COORD // GCJ-02 (AMAP)</span>
           <span id="data-updated-label"></span>
         </div>
       </div>
@@ -155,56 +185,59 @@
 
     <!-- Add Place Modal Sheet -->
     <div id="add-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
-      <div class="modal-sheet glass">
+      <div class="modal-sheet hud-panel">
         <div class="modal-head">
-          <h2 id="add-modal-title" class="modal-title">标记新地点</h2>
+          <h2 id="add-modal-title" class="modal-title">NEW BLIP // 标记新地点</h2>
           <button type="button" id="btn-close-add" class="icon-close" aria-label="关闭">✕</button>
         </div>
         <form id="add-place-form" class="add-form">
           <div class="coord-preview">
             <span class="coord-badge">GCJ-02</span>
-            <span id="add-coord-text">29.8021, 121.5635</span>
+            <span id="add-coord-text" class="coord-val">29.8021, 121.5635</span>
             <button type="button" id="btn-repick" class="mini-btn">重选位置</button>
           </div>
 
           <label class="field">
-            <span class="field-label">地点名称 *</span>
+            <span class="field-label">LOCATION NAME // 地点名称 *</span>
             <input id="add-name" type="text" placeholder="例如：东钱湖 / 鼓楼油赞子" required maxlength="60" />
           </label>
 
           <div class="field-row">
             <div class="field">
-              <span class="field-label">状态</span>
+              <span class="field-label">STATUS // 状态</span>
               <div class="seg-control compact" id="add-status-seg">
-                <button type="button" class="seg-btn active" data-val="visited">去过</button>
-                <button type="button" class="seg-btn" data-val="wishlist">想去</button>
+                <button type="button" class="seg-btn visited active" data-val="visited">去过</button>
+                <button type="button" class="seg-btn wishlist" data-val="wishlist">想去</button>
               </div>
             </div>
             <label class="field">
-              <span class="field-label">日期</span>
+              <span class="field-label">DATE // 日期</span>
               <input id="add-date" type="date" />
             </label>
           </div>
 
           <div class="field">
-            <span class="field-label">分类</span>
+            <span class="field-label">CATEGORY // 分类</span>
             <div class="cat-picker" id="add-cat-picker">
               <button type="button" class="cat-pill active" data-val="校园">校园</button>
               <button type="button" class="cat-pill" data-val="美食">美食</button>
               <button type="button" class="cat-pill" data-val="游玩">游玩</button>
+              <button type="button" class="cat-pill" data-val="景点">景点</button>
+              <button type="button" class="cat-pill" data-val="购物">购物</button>
+              <button type="button" class="cat-pill" data-val="住宿">住宿</button>
               <button type="button" class="cat-pill" data-val="旅行">旅行</button>
               <button type="button" class="cat-pill" data-val="其他">其他</button>
             </div>
           </div>
 
           <label class="field">
-            <span class="field-label">备注</span>
+            <span class="field-label">INTEL NOTE // 备注</span>
             <textarea id="add-note" rows="2" placeholder="记录一点感受、推荐菜或计划…" maxlength="200"></textarea>
           </label>
 
           <div class="modal-actions">
-            <button type="button" id="btn-add-cancel" class="btn ghost">取消</button>
-            <button type="submit" class="btn primary">暂存到本地地图</button>
+            <button type="button" id="btn-add-cancel" class="gta-btn ghost">CANCEL</button>
+            <button type="submit" class="gta-btn inverted">SAVE BLIP // 暂存</button>
           </div>
         </form>
       </div>

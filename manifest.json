@@ -1,13 +1,13 @@
 {
   "name": "NINGNING&DOG",
   "short_name": "NINGNING&DOG",
-  "description": "标记去过与想去的地方，随时测距与记录足迹",
+  "description": "GTA V 雷达风格私密足迹地图，支持去过/想去标记与 GPS 两点测距",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#0b0c0e",
+  "theme_color": "#0b0c0e",
   "icons": [
     {
       "src": "assets/icon-192.png",
