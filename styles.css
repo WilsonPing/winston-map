@@ -17,6 +17,8 @@
   --gps: #A855F7;
   --gps-bright: #B666FF;
   --gps-tint: rgba(168, 85, 247, 0.22);
+  --cyan: #22D3EE;
+  --cyan-tint: rgba(34, 211, 238, 0.16);
   --visited: #4EBA6F;
   --visited-tint: rgba(78, 186, 111, 0.2);
   --wishlist: #F5C451;
@@ -431,6 +433,17 @@ svg.ic {
 
 .mini-btn.purple:hover { background: var(--gps-bright); }
 
+.mini-btn.cyan {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: var(--cyan);
+  color: #CFFAFE;
+}
+
+.mini-btn.cyan:hover {
+  background: var(--cyan);
+  color: #0A0C0F;
+}
+
 .mini-btn.visited {
   background: var(--visited-tint);
   border-color: var(--visited);
@@ -595,6 +608,422 @@ svg.ic {
 .hud-lock-btn:hover {
   color: var(--fg);
   background: rgba(255, 255, 255, 0.14);
+}
+
+.hud-lock-btn.ai-armed {
+  color: var(--cyan);
+  border-color: rgba(34, 211, 238, 0.55);
+  background: var(--cyan-tint);
+}
+
+/* ── AI RADAR Launcher & Tactical Search Panel ── */
+.ai-launcher {
+  position: fixed;
+  top: calc(85px + var(--safe-top));
+  left: calc(10px + var(--safe-left));
+  height: 30px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-left: 3px solid var(--cyan);
+  background: rgba(10, 12, 15, 0.90);
+  color: var(--fg);
+  font-family: var(--font-hud);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  z-index: 410;
+  transition: background 0.14s, border-color 0.14s, box-shadow 0.14s;
+}
+
+.ai-launcher:hover {
+  background: rgba(34, 211, 238, 0.16);
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.32);
+}
+
+.ai-launcher.llm-active {
+  border-left-color: var(--gps-bright);
+}
+
+.ai-spark {
+  color: var(--cyan);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.ai-launch-cn {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--fg-2);
+}
+
+.ai-kbd {
+  display: none;
+  padding: 1px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  font-family: var(--font-hud);
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+@media (min-width: 640px) {
+  .ai-kbd { display: inline-block; }
+}
+
+.ai-panel {
+  position: fixed;
+  top: calc(85px + var(--safe-top));
+  left: calc(10px + var(--safe-left));
+  width: min(416px, calc(100vw - 20px - var(--safe-left) - var(--safe-right)));
+  max-height: min(62dvh, 490px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px 11px;
+  background: var(--hud-bg-strong);
+  border: 1px solid rgba(34, 211, 238, 0.36);
+  border-top: 3px solid var(--cyan);
+  z-index: 430;
+  overflow: hidden;
+}
+
+.ai-panel.llm-mode {
+  border-color: rgba(182, 102, 255, 0.44);
+  border-top-color: var(--gps-bright);
+}
+
+.ai-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+
+.ai-panel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ai-panel-title {
+  font-family: var(--font-hud);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.ai-engine-badge {
+  font-family: var(--font-hud);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 1.5px 5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 112px;
+}
+
+.ai-engine-badge.builtin {
+  background: var(--cyan-tint);
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  color: #A5F3FC;
+}
+
+.ai-engine-badge.llm {
+  background: var(--gps-tint);
+  border: 1px solid rgba(182, 102, 255, 0.6);
+  color: #F3E8FF;
+}
+
+.ai-panel-head-acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ai-search-form {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.ai-query-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 0;
+  padding: 7px 9px;
+  font-size: 13px;
+  color: var(--fg);
+  outline: none;
+}
+
+.ai-query-input:focus {
+  border-color: var(--cyan);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ai-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.ai-chip {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg-2);
+  border-radius: var(--radius);
+  padding: 3.5px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.ai-chip:hover {
+  background: var(--cyan-tint);
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+
+.ai-status-bar {
+  padding: 6px 9px;
+  background: rgba(34, 211, 238, 0.1);
+  border-left: 3px solid var(--cyan);
+  font-size: 12px;
+  color: var(--fg-2);
+  line-height: 1.45;
+  flex-shrink: 0;
+}
+
+.ai-status-bar.fallback {
+  border-left-color: var(--wishlist);
+  background: rgba(245, 196, 81, 0.12);
+}
+
+.ai-status-bar.llm {
+  border-left-color: var(--gps-bright);
+  background: rgba(168, 85, 247, 0.15);
+}
+
+.ai-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  padding-right: 2px;
+}
+
+.ai-section-label {
+  font-family: var(--font-hud);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ai-res-card {
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid var(--cyan);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ai-res-card.footprint.visited { border-left-color: var(--visited); }
+.ai-res-card.footprint.wishlist { border-left-color: var(--wishlist); }
+.ai-res-card.explore { border-left-color: var(--cyan); }
+
+.ai-res-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ai-res-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ai-num-tag {
+  min-width: 20px;
+  height: 18px;
+  padding: 0 4px;
+  background: var(--cyan);
+  color: #0A0C0F;
+  font-family: var(--font-hud);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ai-res-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-res-dist {
+  font-family: var(--font-hud);
+  font-size: 11px;
+  font-weight: 700;
+  color: #A5F3FC;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.ai-res-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ai-res-reason {
+  font-size: 12px;
+  color: var(--fg-2);
+  line-height: 1.4;
+}
+
+.ai-res-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.ai-res-acts .mini-btn {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+/* AI Recommended Temporary Blip on Map */
+.gta-ai-blip-wrap {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gta-ai-blip-ring {
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid var(--cyan);
+  transform: rotate(45deg);
+  opacity: 0.72;
+  animation: ai-ping 2.2s ease-out infinite;
+}
+
+@keyframes ai-ping {
+  0% { transform: rotate(45deg) scale(0.86); opacity: 0.9; }
+  100% { transform: rotate(45deg) scale(1.42); opacity: 0; }
+}
+
+.gta-ai-blip {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--cyan), var(--gps-bright));
+  border: 2px solid #0A0C0F;
+  box-shadow: 0 0 0 1.5px #ffffff, 0 0 14px rgba(34, 211, 238, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gta-ai-blip-num {
+  transform: rotate(-45deg);
+  font-family: var(--font-hud);
+  font-size: 11px;
+  font-weight: 800;
+  color: #0A0C0F;
+  line-height: 1;
+}
+
+/* AI Settings Modal Extras */
+.ai-cfg-banner {
+  padding: 8px 10px;
+  background: var(--cyan-tint);
+  border-left: 3px solid var(--cyan);
+  font-size: 12px;
+  color: var(--fg-2);
+  line-height: 1.48;
+}
+
+.ai-cfg-privacy {
+  padding: 7px 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.ai-cfg-privacy code {
+  color: #A5F3FC;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.ai-cfg-feedback {
+  padding: 7px 10px;
+  border-left: 3px solid var(--visited);
+  background: var(--visited-tint);
+  font-size: 12px;
+  color: var(--fg);
+}
+
+.ai-cfg-feedback.err {
+  border-left-color: var(--danger);
+  background: rgba(224, 79, 95, 0.16);
+  color: #ffd0d5;
+}
+
+.ai-cfg-actions {
+  flex-wrap: wrap;
 }
 
 /* Segmented GTA Pause Menu Strip (5 Tabs) */
@@ -2210,6 +2639,23 @@ svg.ic {
   .modal-backdrop {
     align-items: center;
   }
+
+  .ai-panel {
+    left: 14px;
+    max-height: calc(100dvh - 156px);
+  }
+}
+
+/* Hide floating AI launcher when a left-top panel occupies that space */
+body.is-pick-mode .ai-launcher,
+body.is-ai-open .ai-launcher {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  body.has-left-hud .ai-launcher {
+    display: none;
+  }
 }
 
 /* ── Mobile Narrow Refinements (iPhone 390x844 and smaller) ── */
@@ -2240,6 +2686,24 @@ svg.ic {
   }
   .pick-panel {
     top: calc(89px + var(--safe-top));
+  }
+  .ai-launcher {
+    top: calc(89px + var(--safe-top));
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .ai-panel {
+    top: calc(89px + var(--safe-top));
+    max-height: min(58dvh, 450px);
+  }
+  .ai-title-cn {
+    display: none;
+  }
+  .ai-engine-badge {
+    max-width: 96px;
+  }
+  body.is-ai-open .map-controls {
+    display: none;
   }
   .layer-btn {
     padding: 5px 7px;

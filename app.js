@@ -13,9 +13,166 @@
     passwordHash: 'ea66f06bd8d37bbf7f74fcf064cd23af4aa104eadb0aa13684484b88a7e1c202',
     authStorageKey: 'winston_map_auth_v1',
     localPlacesKey: 'winston_map_local_places_v1',
+    aiConfigKey: 'winston_map_ai_cfg_v1',
     defaultCenter: [29.835, 121.56], // 宁波（GCJ-02）
     defaultZoom: 12
   });
+
+  // BYOK 大模型快捷预设（不含任何密钥，密钥仅存用户浏览器 localStorage）
+  const AI_PRESETS = {
+    deepseek: { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+    openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+    siliconflow: { baseUrl: 'https://api.siliconflow.cn/v1', model: 'Qwen/Qwen2.5-7B-Instruct' },
+    custom: { baseUrl: '', model: '' }
+  };
+
+  // 宁波及周边情侣探索精选库（GCJ-02，免配置开箱即用，配合实时在线地理检索）
+  const NINGBO_DISCOVERY_POIS = [
+    {
+      name: '南部商务区水街 · 约会咖啡与西餐',
+      category: '美食',
+      lat: 29.8086,
+      lng: 121.5522,
+      tags: ['宁诺', '鄞州', '咖啡', '咖啡馆', '约会', '餐厅', '美食', '夜景', '西餐', '日料', '甜品'],
+      reason: '距宁诺仅约 1.3 km，水景步行街汇集独立咖啡馆、日料与氛围感约会餐厅，傍晚散步很惬意。'
+    },
+    {
+      name: '鄞州公园 · 湖畔散步与精品咖啡',
+      category: '游玩',
+      lat: 29.8112,
+      lng: 121.5474,
+      tags: ['宁诺', '鄞州', '公园', '咖啡', '咖啡馆', '约会', '散步', '草坪', '日落', '周末'],
+      reason: '紧邻宁诺与南商，超大草坪与湖畔步道，周边有多家静谧约会咖啡馆，适合午后发呆野餐。'
+    },
+    {
+      name: '鄞州印象城 / 钱湖北路美食咖啡圈',
+      category: '美食',
+      lat: 29.8266,
+      lng: 121.5678,
+      tags: ['宁诺', '鄞州', '咖啡', '咖啡馆', '餐厅', '美食', '约会', '逛街', '火锅', '奶茶', '甜品'],
+      reason: '宁诺北侧热门商圈，精选咖啡馆、烧肉火锅与甜品店密集，下雨天约会也不踩雷。'
+    },
+    {
+      name: '宁波博物馆 · 建筑美学与周边咖啡',
+      category: '景点',
+      lat: 29.8172,
+      lng: 121.5446,
+      tags: ['宁诺', '鄞州', '约会', '博物馆', '展', '拍照', '咖啡', '咖啡馆', '文艺', '周末'],
+      reason: '王澍设计的瓦爿墙地标建筑，看展拍照氛围满分，紧邻鄞州公园咖啡街区。'
+    },
+    {
+      name: '东钱湖利民村 · 湖景约会咖啡馆聚落',
+      category: '美食',
+      lat: 29.7764,
+      lng: 121.6584,
+      tags: ['东钱湖', '咖啡', '咖啡馆', '约会', '湖景', '日落', '拍照', '周末', '兜风', '下午茶'],
+      reason: '东钱湖最出片的临湖咖啡村落，推窗见湖与晚霞，非常适合情侣周末开车过来喝咖啡看日落。'
+    },
+    {
+      name: '东钱湖小普陀 · 环湖骑行与日落',
+      category: '景点',
+      lat: 29.7824,
+      lng: 121.6626,
+      tags: ['东钱湖', '约会', '湖', '日落', '骑行', '兜风', '周末', '风景', '拍照', '散步'],
+      reason: '长堤伸入湖心，傍晚逆光湖面超美，适合环湖骑行或自驾兜风。'
+    },
+    {
+      name: '韩岭老街 · 东钱湖水乡美食与市集',
+      category: '游玩',
+      lat: 29.7478,
+      lng: 121.6512,
+      tags: ['东钱湖', '老街', '美食', '咖啡', '约会', '周末', '兜风', '逛街', '古镇', '小吃'],
+      reason: '东钱湖南岸水乡老街，有网红湖畔咖啡、特色小吃与美术馆，适合半日慢逛。'
+    },
+    {
+      name: '北仑梅山湾沙滩公园（万人沙滩）',
+      category: '景点',
+      lat: 29.7837,
+      lng: 121.9765,
+      tags: ['海边', '看海', '沙滩', '兜风', '自驾', '周末', '日落', '约会', '拍照', '海'],
+      reason: '宁波市区出发车程约 1 小时直达的蓝海白沙，沿途沿海公路视野开阔，周末看海兜风首选。'
+    },
+    {
+      name: '北仑春晓洋沙山 · 礁石海岸与海风兜风',
+      category: '景点',
+      lat: 29.7725,
+      lng: 121.9228,
+      tags: ['海边', '看海', '兜风', '自驾', '周末', '日落', '海', '拍照', '露营', '夜景'],
+      reason: '比万人沙滩更小众安静，三面环海有礁石栈道与灯塔感海岸线，傍晚吹海风超治愈。'
+    },
+    {
+      name: '象山松兰山海滨度假区 · 环海公路',
+      category: '景点',
+      lat: 29.4396,
+      lng: 121.9642,
+      tags: ['海边', '看海', '沙滩', '兜风', '自驾', '周末', '旅行', '海', '日落', '约会'],
+      reason: '宁波经典绝美环海自驾线，连绵沙滩配沿海木栈道，适合周末一整天看海吃海鲜。'
+    },
+    {
+      name: '象山东海半边山 · 悬崖海景与草坪',
+      category: '景点',
+      lat: 29.2779,
+      lng: 121.9885,
+      tags: ['海边', '看海', '兜风', '自驾', '周末', '旅行', '海', '约会', '日出', '沙滩'],
+      reason: '三面环海半岛景区，沿海公路与海边大草坪极佳，适合情侣周末深度度假看海。'
+    },
+    {
+      name: '宁海强蛟镇 · 宁波「小济州岛」海边咖啡',
+      category: '景点',
+      lat: 29.4778,
+      lng: 121.4847,
+      tags: ['海边', '看海', '兜风', '自驾', '周末', '咖啡', '咖啡馆', '约会', '拍照', '海', '日落'],
+      reason: '宁海湾畔彩虹海堤与临海民谣咖啡馆，蓝海白墙很出片，自驾看海+喝咖啡一站搞定。'
+    },
+    {
+      name: '宁波老外滩 · 三江口夜景与微醺餐吧',
+      category: '景点',
+      lat: 29.8825,
+      lng: 121.5628,
+      tags: ['夜景', '约会', '酒吧', '餐厅', '美食', '咖啡', '散步', '拍照', '天一', '江景'],
+      reason: '百年欧式建筑群配三江口璀璨灯光，夜晚沿江散步或找一家江景小酒馆/西餐厅都很浪漫。'
+    },
+    {
+      name: '南塘老街 · 宁波地道小吃与夜游',
+      category: '美食',
+      lat: 29.8592,
+      lng: 121.5469,
+      tags: ['美食', '餐厅', '小吃', '宵夜', '夜景', '约会', '老街', '逛街', '天一'],
+      reason: '油赞子、宁波汤圆、老底子糕点与河畔夜景集合地，适合晚上边逛边吃。'
+    },
+    {
+      name: '月湖盛园 / 月湖公园 · 闹中取静约会地',
+      category: '美食',
+      lat: 29.8698,
+      lng: 121.5458,
+      tags: ['天一', '约会', '咖啡', '咖啡馆', '餐厅', '美食', '散步', '拍照', '日料', '文艺'],
+      reason: '距天一广场步行可达，明清巷弄里藏着不少精品咖啡、日料与私房菜，闹中取静。'
+    },
+    {
+      name: '和义大道 / 三江口江景餐厅',
+      category: '美食',
+      lat: 29.8772,
+      lng: 121.5582,
+      tags: ['天一', '餐厅', '美食', '约会', '夜景', '西餐', '购物', '咖啡'],
+      reason: '紧邻天一广场与姚江江岸，适合纪念日或氛围感约会晚餐。'
+    },
+    {
+      name: '宁波鼓楼 · 城楼小吃与文创街区',
+      category: '游玩',
+      lat: 29.8774,
+      lng: 121.5498,
+      tags: ['天一', '美食', '小吃', '逛街', '约会', '拍照', '古镇', '老街'],
+      reason: '市中心热门逛吃街区，矮酥饼、油赞子与特色小店集中，步行即可串联天一广场。'
+    },
+    {
+      name: '宁波文化广场 · 河畔咖啡与夜生活',
+      category: '游玩',
+      lat: 29.8658,
+      lng: 121.6223,
+      tags: ['咖啡', '咖啡馆', '约会', '夜景', '餐厅', '美食', '散步', '周末'],
+      reason: '东部新城大空间水景广场，有很多高颜值独立咖啡馆、影院和餐厅，晚上氛围特别好。'
+    }
+  ];
 
   // 宁波常用地标离线快捷索引（GCJ-02，0ms 响应）
   const LOCAL_LANDMARKS = [
@@ -59,7 +216,11 @@
     draftPhoto: '',          // compressed data URL or external URL
     addStatus: 'visited',
     addCategory: '校园',
-    selectedPlaceId: null
+    selectedPlaceId: null,
+    aiOpen: false,
+    aiLoading: false,
+    aiRecommendations: [],   // temporary AI explore items on map
+    aiConfig: { baseUrl: '', model: '', apiKey: '' }
   };
 
   let map = null;
@@ -67,11 +228,14 @@
   let markersLayer = null;
   let measureLayer = null;
   let replayLayer = null;
+  let aiLayer = null;
   let draftMarker = null;
   const markerById = new Map();
+  const aiMarkerByIdx = new Map();
   let toastTimer = null;
   let replayTimer = null;
   let searchAbort = null;
+  let aiAbort = null;
 
   // ── DOM Refs ──
   const $ = (id) => document.getElementById(id);
@@ -93,6 +257,29 @@
     btnMeasure: $('btn-measure'),
     btnReplay: $('btn-replay'),
     btnAdd: $('btn-add'),
+    btnAiSettings: $('btn-ai-settings'),
+    btnAiLaunch: $('btn-ai-launch'),
+    aiPanel: $('ai-panel'),
+    aiEngineBadge: $('ai-engine-badge'),
+    btnAiClearPins: $('btn-ai-clear-pins'),
+    btnAiOpenCfg: $('btn-ai-open-cfg'),
+    btnAiClose: $('btn-ai-close'),
+    aiSearchForm: $('ai-search-form'),
+    aiQueryInput: $('ai-query-input'),
+    btnAiSubmit: $('btn-ai-submit'),
+    aiPrompts: $('ai-prompts'),
+    aiStatusBar: $('ai-status-bar'),
+    aiResults: $('ai-results'),
+    aiSettingsModal: $('ai-settings-modal'),
+    btnCloseAiCfg: $('btn-close-ai-cfg'),
+    aiCfgForm: $('ai-cfg-form'),
+    aiPresetPicker: $('ai-preset-picker'),
+    aiCfgUrl: $('ai-cfg-url'),
+    aiCfgModel: $('ai-cfg-model'),
+    aiCfgKey: $('ai-cfg-key'),
+    aiCfgFeedback: $('ai-cfg-feedback'),
+    btnAiCfgClear: $('btn-ai-cfg-clear'),
+    btnAiCfgTest: $('btn-ai-cfg-test'),
     btnLock: $('btn-lock'),
     btnFit: $('btn-fit'),
     btnLabels: $('btn-labels'),
@@ -513,7 +700,9 @@
     els.btnReplay.classList.toggle('replay-active', state.replayMode);
     els.btnAdd.classList.toggle('pin-active', state.pickMode);
     document.body.classList.toggle('has-bottom-hud', state.measureMode || state.replayMode || state.drawerExpanded);
+    document.body.classList.toggle('has-left-hud', state.measureMode || state.replayMode);
     document.body.classList.toggle('is-pick-mode', state.pickMode);
+    document.body.classList.toggle('is-ai-open', state.aiOpen);
   }
 
   function updateTelemetry(latlng) {
@@ -596,6 +785,7 @@
     markersLayer = L.layerGroup().addTo(map);
     measureLayer = L.layerGroup().addTo(map);
     replayLayer = L.layerGroup().addTo(map);
+    aiLayer = L.layerGroup().addTo(map);
 
     map.on('click', onMapClick);
     map.on('mousemove', (ev) => updateTelemetry(ev.latlng));
@@ -890,6 +1080,7 @@
     if (enabled) {
       if (state.pickMode) exitPickMode();
       if (state.replayMode) setReplayMode(false);
+      if (state.aiOpen) setAiPanelOpen(false);
     }
     state.measureMode = enabled;
     if (!enabled) {
@@ -1063,6 +1254,7 @@
     if (enabled) {
       if (state.pickMode) exitPickMode();
       if (state.measureMode) setMeasureMode(false);
+      if (state.aiOpen) setAiPanelOpen(false);
       setDrawerExpanded(false);
       if (map) map.closePopup();
 
@@ -1250,6 +1442,7 @@
   function enterPickMode(keepEditing) {
     if (state.measureMode) setMeasureMode(false);
     if (state.replayMode) setReplayMode(false);
+    if (state.aiOpen) setAiPanelOpen(false);
     setDrawerExpanded(false);
     if (!keepEditing) {
       state.editingPlaceId = null;
@@ -1560,6 +1753,751 @@
     renderAll();
   }
 
+  // ═══════════════════════════════════════════════════════════
+  // ── AI RADAR Dual-Engine (Built-in Zero-Config + BYOK LLM)
+  // ═══════════════════════════════════════════════════════════
+  function loadAiConfig() {
+    try {
+      const raw = localStorage.getItem(CONFIG.aiConfigKey);
+      const parsed = JSON.parse(raw || '{}');
+      state.aiConfig = {
+        baseUrl: typeof parsed.baseUrl === 'string' ? parsed.baseUrl.trim() : '',
+        model: typeof parsed.model === 'string' ? parsed.model.trim() : '',
+        apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : ''
+      };
+    } catch (_) {
+      state.aiConfig = { baseUrl: '', model: '', apiKey: '' };
+    }
+    syncAiEngineUi();
+  }
+
+  function hasValidLlmConfig() {
+    const c = state.aiConfig;
+    return Boolean(c && c.baseUrl && c.model && c.apiKey);
+  }
+
+  function saveAiConfig(cfg) {
+    state.aiConfig = {
+      baseUrl: String(cfg.baseUrl || '').trim(),
+      model: String(cfg.model || '').trim(),
+      apiKey: String(cfg.apiKey || '').trim()
+    };
+    try {
+      if (hasValidLlmConfig()) {
+        localStorage.setItem(CONFIG.aiConfigKey, JSON.stringify(state.aiConfig));
+      } else {
+        localStorage.removeItem(CONFIG.aiConfigKey);
+      }
+    } catch (_) {}
+    syncAiEngineUi();
+  }
+
+  function syncAiEngineUi() {
+    const llmOn = hasValidLlmConfig();
+    if (els.aiEngineBadge) {
+      els.aiEngineBadge.textContent = llmOn ? `LLM · ${state.aiConfig.model}` : 'BUILT-IN';
+      els.aiEngineBadge.classList.toggle('llm', llmOn);
+      els.aiEngineBadge.classList.toggle('builtin', !llmOn);
+    }
+    if (els.aiPanel) els.aiPanel.classList.toggle('llm-mode', llmOn);
+    if (els.btnAiLaunch) els.btnAiLaunch.classList.toggle('llm-active', llmOn);
+    if (els.btnAiSettings) els.btnAiSettings.classList.toggle('ai-armed', llmOn);
+  }
+
+  function setAiPanelOpen(open) {
+    if (open) {
+      if (state.pickMode) exitPickMode();
+      if (state.measureMode) setMeasureMode(false);
+      if (state.replayMode) setReplayMode(false);
+      if (window.innerWidth < 768) setDrawerExpanded(false);
+    }
+    state.aiOpen = open;
+    els.aiPanel.classList.toggle('hidden', !open);
+    syncNavTabs();
+    if (open) {
+      setTimeout(() => els.aiQueryInput.focus(), 50);
+    }
+  }
+
+  function openAiSettingsModal() {
+    els.aiCfgUrl.value = state.aiConfig.baseUrl || '';
+    els.aiCfgModel.value = state.aiConfig.model || '';
+    els.aiCfgKey.value = state.aiConfig.apiKey || '';
+    els.aiCfgFeedback.classList.add('hidden');
+    els.aiPresetPicker.querySelectorAll('.cat-pill').forEach((b) => {
+      const p = AI_PRESETS[b.dataset.preset];
+      b.classList.toggle('active', Boolean(p && p.baseUrl && p.baseUrl === state.aiConfig.baseUrl));
+    });
+    els.aiSettingsModal.classList.remove('hidden');
+  }
+
+  function closeAiSettingsModal() {
+    els.aiSettingsModal.classList.add('hidden');
+  }
+
+  function showAiCfgFeedback(msg, isErr) {
+    els.aiCfgFeedback.textContent = msg;
+    els.aiCfgFeedback.classList.toggle('err', Boolean(isErr));
+    els.aiCfgFeedback.classList.remove('hidden');
+  }
+
+  function clearAiMarkers() {
+    state.aiRecommendations = [];
+    aiMarkerByIdx.clear();
+    if (aiLayer) aiLayer.clearLayers();
+    if (els.btnAiClearPins) els.btnAiClearPins.classList.add('hidden');
+  }
+
+  function renderAiMarkers(recs) {
+    if (!aiLayer) return;
+    aiLayer.clearLayers();
+    aiMarkerByIdx.clear();
+    state.aiRecommendations = recs;
+    els.btnAiClearPins.classList.toggle('hidden', !recs.length);
+
+    recs.forEach((rec, idx) => {
+      const num = idx + 1;
+      const icon = L.divIcon({
+        className: 'custom-pin-wrap',
+        html: `
+          <div class="gta-ai-blip-wrap" data-ai-blip="${idx}">
+            <span class="gta-ai-blip-ring" aria-hidden="true"></span>
+            <div class="gta-ai-blip">
+              <span class="gta-ai-blip-num">${num}</span>
+            </div>
+          </div>
+        `,
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
+        popupAnchor: [0, -19]
+      });
+
+      const marker = L.marker([rec.lat, rec.lng], { icon, zIndexOffset: 620 });
+      marker.bindTooltip(
+        `AI #${num} · ${esc(rec.name)}`,
+        {
+          direction: 'top',
+          offset: [0, -18],
+          opacity: 0.96,
+          className: 'gta-tooltip'
+        }
+      );
+      marker.bindPopup(
+        `
+        <div class="pop-card">
+          <div class="pop-header">
+            <div class="pop-status-bar">
+              <span class="tag local">AI 推荐 #${num}</span>
+              <span class="tag">${esc(rec.category || '游玩')}</span>
+            </div>
+            <div class="pop-title">${esc(rec.name)}</div>
+          </div>
+          <div class="pop-rows">
+            ${Number.isFinite(rec.distMeters) ? `
+            <div class="pop-row">
+              <span class="pop-k">DISTANCE</span>
+              <span class="pop-v">${esc(formatDistance(rec.distMeters))}</span>
+            </div>` : ''}
+            <div class="pop-row">
+              <span class="pop-k">GCJ-02</span>
+              <span class="pop-v">${rec.lat.toFixed(4)}, ${rec.lng.toFixed(4)}</span>
+            </div>
+          </div>
+          ${rec.reason ? `<div class="pop-note">${esc(rec.reason)}</div>` : ''}
+          <div class="pop-actions">
+            <button type="button" class="mini-btn cyan" data-ai-act="prefill" data-idx="${idx}">+ PIN 标记</button>
+            <button type="button" class="mini-btn visited" data-ai-act="quick-save" data-idx="${idx}">一键加想去</button>
+          </div>
+        </div>
+        `,
+        {
+          maxWidth: 280,
+          autoPanPaddingTopLeft: [16, 136],
+          autoPanPaddingBottomRight: [16, 68]
+        }
+      );
+      marker.addTo(aiLayer);
+      aiMarkerByIdx.set(idx, marker);
+    });
+
+    if (recs.length && map) {
+      const bounds = L.latLngBounds(recs.map((r) => [r.lat, r.lng]));
+      if (recs.length === 1) {
+        map.flyTo([recs[0].lat, recs[0].lng], 14, { duration: 0.65 });
+      } else {
+        const leftPad = window.innerWidth >= 768 ? 440 : 40;
+        const topPad = window.innerWidth < 768 ? 140 : 120;
+        map.fitBounds(bounds, {
+          paddingTopLeft: [leftPad, topPad],
+          paddingBottomRight: [46, 90],
+          maxZoom: 14,
+          animate: true
+        });
+      }
+    }
+  }
+
+  function prefillPinFromAi(rec) {
+    if (!rec) return;
+    setAiPanelOpen(false);
+    if (map) {
+      map.closePopup();
+      map.flyTo([rec.lat, rec.lng], 15, { duration: 0.6 });
+    }
+    state.editingPlaceId = null;
+    state.pickMode = true;
+    els.addName.value = rec.name || '';
+    els.addNote.value = rec.reason || '';
+    els.addDate.value = todayIso();
+    setModalStatusAndCategory(rec.suggestedStatus || 'wishlist', rec.category || '游玩');
+    updatePhotoPreviewUi('', '');
+    openAddModalWithCoord(rec.lat, rec.lng);
+    syncNavTabs();
+  }
+
+  function quickSaveAiPlace(rec, statusVal) {
+    if (!rec) return;
+    const status = statusVal || rec.suggestedStatus || 'wishlist';
+    const newPlace = {
+      id: `place-${Date.now()}`,
+      name: rec.name,
+      status,
+      category: rec.category || '游玩',
+      lat: Number(rec.lat.toFixed(6)),
+      lng: Number(rec.lng.toFixed(6)),
+      date: todayIso(),
+      note: rec.reason || 'AI 雷达推荐发现'
+    };
+    if (!saveLocalPlaces([newPlace, ...state.localPlaces])) return;
+    if (map) map.closePopup();
+    renderAll();
+    showToast(`SAVED // 已加入${status === 'visited' ? '去过' : '想去'}：${rec.name}`, 2600);
+  }
+
+  // ── Built-in Natural Language Intent Parser (Zero-Config Smart Engine) ──
+  const CATEGORY_SYNONYMS = {
+    '美食': ['美食', '餐厅', '饭店', '吃的', '吃什么', '咖啡', '咖啡馆', '咖啡厅', '奶茶', '甜品', '日料', '烤肉', '烧烤', '火锅', '小吃', '宵夜', '早茶', '西餐', '酒吧', '餐吧', '下午茶', 'cafe', 'coffee', 'food'],
+    '景点': ['景点', '海边', '看海', '沙滩', '海', '日落', '日出', '风景', '公园', '湖', '东钱湖', '山', '古镇', '老街', '夜景', '拍照', '兜风', '自驾', '露营', '博物馆'],
+    '游玩': ['游玩', '约会', '逛街', '好玩', '游乐', '乐园', '电影', '展', '广场', '散步', '骑行', '打卡', '周末'],
+    '校园': ['校园', '学校', '大学', '宁诺', 'unnc', '诺丁汉'],
+    '购物': ['购物', '商场', '商圈', '万达', '万象城', '印象城', '买'],
+    '住宿': ['住宿', '酒店', '民宿', '宾馆'],
+    '旅行': ['旅行', '旅游', '机场', '火车站', '出游', '自驾', '兜风']
+  };
+
+  function detectAnchor(query, allPlaces) {
+    const q = query.toLowerCase();
+    // 1. Check saved places (with common aliases like 宁诺/UNNC/天一)
+    for (const p of allPlaces) {
+      const nameLow = (p.name || '').toLowerCase();
+      if (nameLow && q.includes(nameLow)) return { lat: p.lat, lng: p.lng, label: p.name };
+      if ((q.includes('宁诺') || q.includes('unnc') || q.includes('诺丁汉')) && (nameLow.includes('诺丁汉') || nameLow.includes('unnc'))) {
+        return { lat: p.lat, lng: p.lng, label: p.name };
+      }
+      if (q.includes('天一') && nameLow.includes('天一')) {
+        return { lat: p.lat, lng: p.lng, label: p.name };
+      }
+    }
+    // 2. Check known Ningbo landmarks
+    const aliasMap = [
+      { keys: ['宁诺', 'unnc', '诺丁汉'], target: '宁波诺丁汉大学 (UNNC)' },
+      { keys: ['天一'], target: '宁波天一广场' },
+      { keys: ['老外滩', '三江口'], target: '宁波老外滩' },
+      { keys: ['南塘'], target: '南塘老街' },
+      { keys: ['鼓楼'], target: '宁波鼓楼' },
+      { keys: ['东钱湖'], target: '东钱湖小普陀' },
+      { keys: ['韩岭'], target: '韩岭老街' },
+      { keys: ['万达'], target: '鄞州万达广场' },
+      { keys: ['万象城'], target: '宁波万象城' },
+      { keys: ['月湖'], target: '月湖公园' }
+    ];
+    for (const a of aliasMap) {
+      if (a.keys.some((k) => q.includes(k))) {
+        const hit = LOCAL_LANDMARKS.find((l) => l.name === a.target);
+        if (hit) return { lat: hit.lat, lng: hit.lng, label: hit.name };
+      }
+    }
+    // 3. Fallback to current map center
+    const c = map ? map.getCenter() : { lat: CONFIG.defaultCenter[0], lng: CONFIG.defaultCenter[1] };
+    return { lat: c.lat, lng: c.lng, label: '当前视野中心', isCenter: true };
+  }
+
+  function parseNaturalQuery(query, allPlaces) {
+    const q = query.trim();
+    const ql = q.toLowerCase();
+
+    let status = null;
+    if (/去过|打卡过|吃过|玩过|我们去|visited/.test(ql)) status = 'visited';
+    else if (/想去|种草|清单|还没去|计划去|wishlist/.test(ql)) status = 'wishlist';
+
+    const categories = [];
+    const matchedKeywords = [];
+    for (const [cat, words] of Object.entries(CATEGORY_SYNONYMS)) {
+      for (const w of words) {
+        if (ql.includes(w)) {
+          if (!categories.includes(cat)) categories.push(cat);
+          if (!matchedKeywords.includes(w)) matchedKeywords.push(w);
+        }
+      }
+    }
+
+    const wantNearest = /最近|附近|周边|旁边|附近有|近一点|离/.test(ql);
+    const footprintCue = /我们|去过|想去|清单|足迹|已有|记录|收藏|打卡过|visited|wishlist/.test(ql);
+    const exploreCue = /附近|适合|推荐|约会|咖啡|看海|海边|兜风|夜景|日料|火锅|酒吧|周末|去处|好玩|吃什么|哪儿|哪里/.test(ql);
+
+    // Year / month time filter
+    const yearMatch = ql.match(/(202[0-9])/);
+    const monthMatch = ql.match(/(\d{1,2})\s*月/);
+    const timeFilter = {
+      year: yearMatch ? yearMatch[1] : null,
+      month: monthMatch ? String(Number(monthMatch[1])).padStart(2, '0') : null
+    };
+
+    const anchor = detectAnchor(q, allPlaces);
+
+    return {
+      raw: q,
+      lower: ql,
+      status,
+      categories,
+      matchedKeywords,
+      wantNearest,
+      wantFootprints: footprintCue || !exploreCue,
+      wantExplore: exploreCue || !footprintCue,
+      timeFilter,
+      anchor
+    };
+  }
+
+  function matchExistingFootprints(parsed, allPlaces) {
+    const scored = [];
+    for (const p of allPlaces) {
+      let score = 0;
+      const reasons = [];
+      if (parsed.status) {
+        if (p.status !== parsed.status) continue;
+        score += 30;
+        reasons.push(parsed.status === 'visited' ? '已去过' : '想去清单');
+      }
+
+      if (parsed.timeFilter.year && !(p.date || '').startsWith(parsed.timeFilter.year)) continue;
+      if (parsed.timeFilter.month) {
+        const m = (p.date || '').slice(5, 7);
+        if (m !== parsed.timeFilter.month) continue;
+        score += 15;
+      }
+
+      const hay = `${p.name || ''} ${p.category || ''} ${p.note || ''}`.toLowerCase();
+      if (parsed.categories.length) {
+        if (parsed.categories.includes(p.category)) {
+          score += 28;
+          reasons.push(`分类「${p.category}」`);
+        } else if (parsed.matchedKeywords.some((k) => hay.includes(k))) {
+          score += 22;
+        } else if (!parsed.wantNearest || !parsed.status) {
+          // If user explicitly asked for "我们去过的餐厅" (status + food), exclude non-food footprints
+          if (parsed.status && parsed.categories.length) continue;
+        }
+      }
+
+      for (const kw of parsed.matchedKeywords) {
+        if (hay.includes(kw)) score += 10;
+      }
+      if (parsed.raw.length >= 2 && hay.includes(parsed.lower)) score += 35;
+
+      const distMeters = haversineMeters(parsed.anchor.lat, parsed.anchor.lng, p.lat, p.lng);
+      if (score > 0 || (parsed.wantFootprints && !parsed.categories.length && !parsed.status)) {
+        // Avoid matching anchor itself when user asks "离天一广场最近的想去清单" unless it's the only wishlist item
+        scored.push({ place: p, score, distMeters, reason: reasons.join(' · ') });
+      }
+    }
+
+    if (parsed.wantNearest) {
+      scored.sort((a, b) => a.distMeters - b.distMeters || b.score - a.score);
+    } else {
+      scored.sort((a, b) => b.score - a.score || a.distMeters - b.distMeters);
+    }
+    return scored.slice(0, 6);
+  }
+
+  async function searchOnlinePois(queryText, anchor, signal) {
+    try {
+      const qEncoded = encodeURIComponent(queryText);
+      // Bias slightly around anchor (~30km viewbox) without hard-clipping (bounded=0)
+      const d = 0.28;
+      const viewbox = `${(anchor.lng - d).toFixed(4)},${(anchor.lat + d).toFixed(4)},${(anchor.lng + d).toFixed(4)},${(anchor.lat - d).toFixed(4)}`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=zh-CN&viewbox=${viewbox}&q=${qEncoded}`;
+      const resp = await fetch(url, { signal });
+      if (!resp.ok) return [];
+      const data = await resp.json();
+      if (!Array.isArray(data)) return [];
+      return data.map((dItem) => {
+        const gcj = wgs84ToGcj02(Number(dItem.lat), Number(dItem.lon));
+        const shortName = dItem.name || String(dItem.display_name || '').split(',')[0].trim();
+        return {
+          name: shortName,
+          lat: gcj.lat,
+          lng: gcj.lng,
+          sub: String(dItem.display_name || '').slice(0, 56)
+        };
+      }).filter((x) => x.name && Number.isFinite(x.lat) && Number.isFinite(x.lng));
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function inferCategoryFromQuery(parsed) {
+    if (parsed.categories.length) return parsed.categories[0];
+    return '游玩';
+  }
+
+  async function runBuiltinAiSearch(query, fallbackReason) {
+    const allPlaces = getAllPlaces();
+    const parsed = parseNaturalQuery(query, allPlaces);
+    const matchedFootprints = parsed.wantFootprints ? matchExistingFootprints(parsed, allPlaces) : [];
+
+    let exploreRecs = [];
+    if (parsed.wantExplore || (parsed.wantFootprints && !matchedFootprints.length)) {
+      // 1. Score curated Ningbo couples discovery POIs
+      const curatedScored = NINGBO_DISCOVERY_POIS.map((poi) => {
+        let score = 0;
+        for (const tag of poi.tags) {
+          if (parsed.lower.includes(tag.toLowerCase())) score += 22;
+        }
+        if (parsed.categories.includes(poi.category)) score += 10;
+        if (parsed.lower.includes(poi.name.toLowerCase())) score += 40;
+        const distMeters = haversineMeters(parsed.anchor.lat, parsed.anchor.lng, poi.lat, poi.lng);
+        // Nearby bonus when user mentions "附近/最近" or a local anchor like 宁诺/天一
+        if (parsed.wantNearest && !parsed.anchor.isCenter && distMeters < 5000) score += 18;
+        else if (parsed.wantNearest && !parsed.anchor.isCenter && distMeters < 12000) score += 8;
+        return { ...poi, score, distMeters, suggestedStatus: 'wishlist' };
+      })
+        .filter((x) => x.score >= 22)
+        .sort((a, b) => (parsed.wantNearest && !parsed.anchor.isCenter
+          ? (b.score - a.score) * 200 + (a.distMeters - b.distMeters)
+          : b.score - a.score || a.distMeters - b.distMeters))
+        .slice(0, 5);
+
+      exploreRecs = [...curatedScored];
+
+      // 2. Supplement with live Nominatim POI search (especially for specific cafés, restaurants, or non-Ningbo cities)
+      if (aiAbort) aiAbort.abort();
+      aiAbort = new AbortController();
+      const timeoutId = setTimeout(() => aiAbort && aiAbort.abort(), 4500);
+      try {
+        // Build a crisp geographic search phrase
+        const geoKeyword = parsed.matchedKeywords.length
+          ? `${parsed.anchor.isCenter ? '宁波' : parsed.anchor.label.replace(/\(.*?\)/g, '').trim()} ${parsed.matchedKeywords.slice(0, 2).join(' ')}`
+          : parsed.raw;
+        const online = await searchOnlinePois(geoKeyword, parsed.anchor, aiAbort.signal);
+        const cat = inferCategoryFromQuery(parsed);
+        for (const item of online) {
+          const tooClose = exploreRecs.some(
+            (e) => haversineMeters(e.lat, e.lng, item.lat, item.lng) < 280 || e.name === item.name
+          );
+          if (tooClose) continue;
+          const distMeters = haversineMeters(parsed.anchor.lat, parsed.anchor.lng, item.lat, item.lng);
+          exploreRecs.push({
+            name: item.name,
+            category: cat,
+            lat: item.lat,
+            lng: item.lng,
+            distMeters,
+            reason: `在线地理检索匹配 · ${item.sub || 'GCJ-02 纠偏坐标'}`,
+            suggestedStatus: 'wishlist'
+          });
+          if (exploreRecs.length >= 6) break;
+        }
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    const parts = [];
+    if (fallbackReason) parts.push(`大模型降级（${fallbackReason}），已切换免配置智能引擎`);
+    if (!parsed.anchor.isCenter) parts.push(`锚点「${parsed.anchor.label}」`);
+    if (parsed.status) parts.push(parsed.status === 'visited' ? '状态：已去过' : '状态：想去清单');
+    if (parsed.categories.length) parts.push(`场景：${parsed.categories.join(' / ')}`);
+
+    let summary = parts.length ? `智能解析：${parts.join(' · ')}` : `已完成语义检索：「${query}」`;
+    if (matchedFootprints.length && exploreRecs.length) {
+      summary += ` — 命中 ${matchedFootprints.length} 条已有足迹，另探索 ${exploreRecs.length} 处新推荐。`;
+    } else if (matchedFootprints.length) {
+      summary += ` — 命中 ${matchedFootprints.length} 条已有足迹。`;
+    } else if (exploreRecs.length) {
+      summary += ` — 为你找到 ${exploreRecs.length} 处推荐地点并已标注在雷达图上。`;
+    } else {
+      summary += ' — 暂未找到直接匹配项，试试换个地名或场景词（如“东钱湖咖啡”“宁波看海”）。';
+    }
+
+    return {
+      engine: 'builtin',
+      isFallback: Boolean(fallbackReason),
+      summary,
+      anchorLabel: parsed.anchor.label,
+      matchedFootprints,
+      exploreRecs
+    };
+  }
+
+  // ── Optional BYOK OpenAI-Compatible LLM Engine ──
+  function extractJsonBlock(text) {
+    const trimmed = String(text || '').trim();
+    const fence = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const candidate = fence ? fence[1].trim() : trimmed;
+    const start = candidate.indexOf('{');
+    const end = candidate.lastIndexOf('}');
+    if (start === -1 || end === -1 || end <= start) throw new Error('返回内容不是有效 JSON');
+    return JSON.parse(candidate.slice(start, end + 1));
+  }
+
+  async function runLlmAiSearch(query) {
+    const cfg = state.aiConfig;
+    const allPlaces = getAllPlaces();
+    const anchor = detectAnchor(query, allPlaces);
+    const compactPlaces = allPlaces.map((p) => ({
+      id: p.id,
+      name: p.name,
+      status: p.status,
+      category: p.category,
+      date: p.date,
+      lat: p.lat,
+      lng: p.lng,
+      note: p.note || ''
+    }));
+
+    const sysPrompt = [
+      '你是 NINGNING&DOG 情侣足迹地图的 GTA V AI 雷达助手。',
+      '请结合用户的已有足迹列表（GCJ-02 坐标）和当前视野，用中文理解用户的自然语言请求，严格输出 JSON（不要输出多余解释）：',
+      '{"summary":"简短中文总结（1-2句）","matchedPlaceIds":["命中的已有足迹id"],"recommendations":[{"name":"真实具体地名","city":"城市名如宁波市","category":"校园|美食|游玩|景点|购物|住宿|旅行|其他","reason":"简短情侣向推荐理由","suggestedStatus":"wishlist","lat":29.8,"lng":121.56}]}',
+      '规则：若用户只查询已有足迹，recommendations 可为空数组；若用户探索新地点，给出 3-5 个真实具体地点，并尽量提供准确坐标。'
+    ].join('\n');
+
+    const userPrompt = JSON.stringify({
+      query,
+      mapCenter: map ? { lat: Number(map.getCenter().lat.toFixed(4)), lng: Number(map.getCenter().lng.toFixed(4)) } : { lat: 29.835, lng: 121.56 },
+      existingPlaces: compactPlaces
+    });
+
+    if (aiAbort) aiAbort.abort();
+    aiAbort = new AbortController();
+    const timeoutId = setTimeout(() => aiAbort && aiAbort.abort(), 16000);
+
+    try {
+      const endpoint = `${cfg.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${cfg.apiKey}`
+        },
+        body: JSON.stringify({
+          model: cfg.model,
+          temperature: 0.4,
+          messages: [
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: userPrompt }
+          ]
+        }),
+        signal: aiAbort.signal
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const payload = await resp.json();
+      const content = payload?.choices?.[0]?.message?.content;
+      const parsed = extractJsonBlock(content);
+
+      const placeById = new Map(allPlaces.map((p) => [p.id, p]));
+      const matchedFootprints = (Array.isArray(parsed.matchedPlaceIds) ? parsed.matchedPlaceIds : [])
+        .map((id) => placeById.get(id))
+        .filter(Boolean)
+        .map((p) => ({
+          place: p,
+          distMeters: haversineMeters(anchor.lat, anchor.lng, p.lat, p.lng),
+          reason: '大模型语义匹配'
+        }));
+
+      const rawRecs = Array.isArray(parsed.recommendations) ? parsed.recommendations.slice(0, 5) : [];
+      const exploreRecs = [];
+      for (const rec of rawRecs) {
+        if (!rec || !rec.name) continue;
+        let lat = Number(rec.lat);
+        let lng = Number(rec.lng);
+        // Refine coordinates via Nominatim + WGS84->GCJ02 when possible
+        const geo = await searchOnlinePois(`${rec.city || '宁波'} ${rec.name}`, anchor, aiAbort.signal);
+        if (geo.length) {
+          lat = geo[0].lat;
+          lng = geo[0].lng;
+        }
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+        exploreRecs.push({
+          name: String(rec.name),
+          category: String(rec.category || '游玩'),
+          lat,
+          lng,
+          distMeters: haversineMeters(anchor.lat, anchor.lng, lat, lng),
+          reason: String(rec.reason || 'AI 推荐'),
+          suggestedStatus: rec.suggestedStatus === 'visited' ? 'visited' : 'wishlist'
+        });
+      }
+
+      return {
+        engine: 'llm',
+        isFallback: false,
+        summary: String(parsed.summary || `AI 已完成分析：「${query}」`),
+        anchorLabel: anchor.label,
+        matchedFootprints,
+        exploreRecs
+      };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  function renderAiSearchResult(res) {
+    els.aiStatusBar.textContent = res.summary;
+    els.aiStatusBar.classList.remove('hidden', 'fallback', 'llm');
+    if (res.isFallback) els.aiStatusBar.classList.add('fallback');
+    else if (res.engine === 'llm') els.aiStatusBar.classList.add('llm');
+
+    const blocks = [];
+    if (res.matchedFootprints.length) {
+      blocks.push(`<div class="ai-section-label">MATCHED FOOTPRINTS // 已有足迹 (${res.matchedFootprints.length})</div>`);
+      for (const m of res.matchedFootprints) {
+        const p = m.place;
+        const statusCls = p.status === 'visited' ? 'visited' : 'wishlist';
+        const statusText = p.status === 'visited' ? 'VISITED' : 'WISHLIST';
+        blocks.push(`
+          <div class="ai-res-card footprint ${statusCls}">
+            <div class="ai-res-top">
+              <div class="ai-res-title-row">
+                <span class="tag ${statusCls}">${statusText}</span>
+                <span class="ai-res-name">${esc(p.name)}</span>
+              </div>
+              <span class="ai-res-dist">${esc(formatDistance(m.distMeters))}</span>
+            </div>
+            <div class="ai-res-meta">
+              <span class="tag">${esc(p.category || '其他')}</span>
+              ${p.date ? `<span>${esc(p.date)}</span>` : ''}
+              ${m.reason ? `<span>· ${esc(m.reason)}</span>` : ''}
+            </div>
+            ${p.note ? `<div class="ai-res-reason">${esc(p.note)}</div>` : ''}
+            <div class="ai-res-acts">
+              <button type="button" class="mini-btn cyan" data-ai-fp="focus" data-id="${esc(p.id)}">飞镜查看</button>
+              <button type="button" class="mini-btn purple" data-ai-fp="measure" data-id="${esc(p.id)}">GPS 测距</button>
+            </div>
+          </div>
+        `);
+      }
+
+      // If only existing footprints matched (no new explore pins), fly/fit to them cleanly
+      if (!res.exploreRecs.length && map) {
+        clearAiMarkers();
+        const first = res.matchedFootprints[0].place;
+        map.flyTo([first.lat, first.lng], Math.max(map.getZoom(), 13), { duration: 0.65 });
+      }
+    }
+
+    if (res.exploreRecs.length) {
+      renderAiMarkers(res.exploreRecs);
+      blocks.push(`<div class="ai-section-label">AI EXPLORE // 雷达发现推荐 (${res.exploreRecs.length})</div>`);
+      res.exploreRecs.forEach((rec, idx) => {
+        blocks.push(`
+          <div class="ai-res-card explore">
+            <div class="ai-res-top">
+              <div class="ai-res-title-row">
+                <span class="ai-num-tag">#${idx + 1}</span>
+                <span class="ai-res-name">${esc(rec.name)}</span>
+              </div>
+              <span class="ai-res-dist">${esc(formatDistance(rec.distMeters))}</span>
+            </div>
+            <div class="ai-res-meta">
+              <span class="tag">${esc(rec.category || '游玩')}</span>
+              <span>GCJ-02 ${rec.lat.toFixed(4)}, ${rec.lng.toFixed(4)}</span>
+            </div>
+            ${rec.reason ? `<div class="ai-res-reason">${esc(rec.reason)}</div>` : ''}
+            <div class="ai-res-acts">
+              <button type="button" class="mini-btn" data-ai-act="preview" data-idx="${idx}">定位预览</button>
+              <button type="button" class="mini-btn cyan" data-ai-act="prefill" data-idx="${idx}">+ PIN 标记</button>
+              <button type="button" class="mini-btn visited" data-ai-act="quick-save" data-idx="${idx}">一键加想去</button>
+            </div>
+          </div>
+        `);
+      });
+    } else if (!res.matchedFootprints.length) {
+      clearAiMarkers();
+      blocks.push('<div class="empty-state">未找到匹配结果，可尝试点击上方快捷提示词或开启大模型增强。</div>');
+    }
+
+    els.aiResults.innerHTML = blocks.join('');
+  }
+
+  async function executeAiSearch(rawQuery) {
+    const query = String(rawQuery || '').trim();
+    if (!query || state.aiLoading) return;
+    els.aiQueryInput.value = query;
+    state.aiLoading = true;
+    els.btnAiSubmit.disabled = true;
+    els.btnAiSubmit.textContent = '扫描中…';
+    els.aiStatusBar.classList.remove('hidden', 'fallback', 'llm');
+    els.aiStatusBar.textContent = hasValidLlmConfig()
+      ? `AI RADAR SCANNING // 正在通过 ${state.aiConfig.model} 语义解析…`
+      : 'AI RADAR SCANNING // 正在检索足迹与周边地理信息…';
+
+    try {
+      let result;
+      if (hasValidLlmConfig()) {
+        try {
+          result = await runLlmAiSearch(query);
+        } catch (err) {
+          const reason = err && err.name === 'AbortError' ? '请求超时' : (err && err.message ? err.message : '网络异常');
+          result = await runBuiltinAiSearch(query, reason);
+        }
+      } else {
+        result = await runBuiltinAiSearch(query, '');
+      }
+      renderAiSearchResult(result);
+    } finally {
+      state.aiLoading = false;
+      els.btnAiSubmit.disabled = false;
+      els.btnAiSubmit.textContent = '搜索';
+    }
+  }
+
+  async function testLlmConnection() {
+    const baseUrl = els.aiCfgUrl.value.trim();
+    const model = els.aiCfgModel.value.trim();
+    const apiKey = els.aiCfgKey.value.trim();
+    if (!baseUrl || !model || !apiKey) {
+      showAiCfgFeedback('请先填写完整的 Base URL、Model 与 API Key', true);
+      return;
+    }
+    showAiCfgFeedback('正在测试大模型连通性…', false);
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const resp = await fetch(`${baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 16,
+          messages: [{ role: 'user', content: 'Reply OK' }]
+        }),
+        signal: ctrl.signal
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      showAiCfgFeedback(`连接成功！模型 ${model} 可正常响应，点「保存配置」即可启用。`, false);
+    } catch (err) {
+      const msg = err && err.name === 'AbortError' ? '连接超时' : (err && err.message ? err.message : '网络或 CORS 限制');
+      showAiCfgFeedback(`测试失败：${msg}（注意：未配置时仍可随时使用免配置智能引擎）`, true);
+    } finally {
+      clearTimeout(tid);
+    }
+  }
+
   // ── Data Loading ──
   async function loadRemotePlaces() {
     try {
@@ -1593,6 +2531,7 @@
     setTimeout(() => map && map.invalidateSize(), 60);
 
     state.localPlaces = loadLocalPlaces();
+    loadAiConfig();
     await loadRemotePlaces();
     renderAll();
     fitAllPlaces(false);
@@ -1606,6 +2545,9 @@
     state.unlocked = false;
     setMeasureMode(false);
     setReplayMode(false);
+    setAiPanelOpen(false);
+    clearAiMarkers();
+    closeAiSettingsModal();
     exitPickMode();
     setDrawerExpanded(false);
     closeLightbox();
@@ -1645,9 +2587,112 @@
       if (state.pickMode) exitPickMode();
       if (state.measureMode) setMeasureMode(false);
       if (state.replayMode) setReplayMode(false);
+      if (state.aiOpen) setAiPanelOpen(false);
       setDrawerExpanded(false);
       fitAllPlaces(true);
       syncNavTabs();
+    });
+
+    // AI RADAR Controls & Settings
+    els.btnAiLaunch.addEventListener('click', () => setAiPanelOpen(true));
+    els.btnAiClose.addEventListener('click', () => setAiPanelOpen(false));
+    els.btnAiClearPins.addEventListener('click', () => {
+      clearAiMarkers();
+      showToast('已清除地图上的 AI 推荐标点');
+    });
+    els.btnAiSettings.addEventListener('click', openAiSettingsModal);
+    els.btnAiOpenCfg.addEventListener('click', openAiSettingsModal);
+    els.btnCloseAiCfg.addEventListener('click', closeAiSettingsModal);
+    els.aiSettingsModal.addEventListener('click', (ev) => {
+      if (ev.target === els.aiSettingsModal) closeAiSettingsModal();
+    });
+
+    els.aiSearchForm.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      void executeAiSearch(els.aiQueryInput.value);
+    });
+
+    els.aiPrompts.addEventListener('click', (ev) => {
+      const chip = ev.target.closest('[data-prompt]');
+      if (!chip) return;
+      void executeAiSearch(chip.dataset.prompt);
+    });
+
+    els.aiResults.addEventListener('click', (ev) => {
+      const fpBtn = ev.target.closest('[data-ai-fp]');
+      if (fpBtn) {
+        const act = fpBtn.dataset.aiFp;
+        const id = fpBtn.dataset.id;
+        const place = getAllPlaces().find((p) => p.id === id);
+        if (!place) return;
+        if (act === 'focus') {
+          if (window.innerWidth < 768) setAiPanelOpen(false);
+          focusPlace(id);
+        } else if (act === 'measure') {
+          setAiPanelOpen(false);
+          addMeasurePoint({ lat: place.lat, lng: place.lng, label: place.name, isPlace: true });
+        }
+        return;
+      }
+
+      const aiBtn = ev.target.closest('[data-ai-act]');
+      if (aiBtn) {
+        const idx = Number(aiBtn.dataset.idx);
+        const rec = state.aiRecommendations[idx];
+        if (!rec) return;
+        const act = aiBtn.dataset.aiAct;
+        if (act === 'preview') {
+          if (window.innerWidth < 768) setAiPanelOpen(false);
+          if (map) map.flyTo([rec.lat, rec.lng], 15, { duration: 0.65 });
+          const m = aiMarkerByIdx.get(idx);
+          if (m) setTimeout(() => m.openPopup(), 450);
+        } else if (act === 'prefill') {
+          prefillPinFromAi(rec);
+        } else if (act === 'quick-save') {
+          quickSaveAiPlace(rec, 'wishlist');
+        }
+      }
+    });
+
+    // AI Preset Buttons & Form
+    els.aiPresetPicker.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-preset]');
+      if (!btn) return;
+      const preset = AI_PRESETS[btn.dataset.preset];
+      els.aiPresetPicker.querySelectorAll('.cat-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      if (preset && preset.baseUrl) {
+        els.aiCfgUrl.value = preset.baseUrl;
+        els.aiCfgModel.value = preset.model;
+      }
+    });
+
+    els.btnAiCfgTest.addEventListener('click', () => void testLlmConnection());
+    els.btnAiCfgClear.addEventListener('click', () => {
+      saveAiConfig({ baseUrl: '', model: '', apiKey: '' });
+      els.aiCfgUrl.value = '';
+      els.aiCfgModel.value = '';
+      els.aiCfgKey.value = '';
+      showAiCfgFeedback('已清除本机密钥，当前使用默认免配置智能引擎。', false);
+    });
+
+    els.aiCfgForm.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const baseUrl = els.aiCfgUrl.value.trim();
+      const model = els.aiCfgModel.value.trim();
+      const apiKey = els.aiCfgKey.value.trim();
+      if (!apiKey) {
+        saveAiConfig({ baseUrl: '', model: '', apiKey: '' });
+        closeAiSettingsModal();
+        showToast('已切换为免配置内置智能引擎');
+        return;
+      }
+      if (!baseUrl || !model) {
+        showAiCfgFeedback('填写 API Key 时请同时补全 Base URL 与 Model', true);
+        return;
+      }
+      saveAiConfig({ baseUrl, model, apiKey });
+      closeAiSettingsModal();
+      showToast(`LLM ARMED // 已启用 ${model} 增强引擎`);
     });
 
     els.tabPlaces.addEventListener('click', () => {
@@ -1792,8 +2837,18 @@
       }
     });
 
-    // Popup button delegation
+    // Popup button delegation (footprints + AI recommendation popups)
     document.body.addEventListener('click', (ev) => {
+      const aiPopBtn = ev.target.closest('.leaflet-popup [data-ai-act]');
+      if (aiPopBtn) {
+        const idx = Number(aiPopBtn.dataset.idx);
+        const rec = state.aiRecommendations[idx];
+        if (!rec) return;
+        if (aiPopBtn.dataset.aiAct === 'prefill') prefillPinFromAi(rec);
+        else if (aiPopBtn.dataset.aiAct === 'quick-save') quickSaveAiPlace(rec, 'wishlist');
+        return;
+      }
+
       const popBtn = ev.target.closest('[data-pop-act]');
       if (!popBtn) return;
       const act = popBtn.dataset.popAct;
@@ -1901,11 +2956,25 @@
       if (ev.target === els.lightbox) closeLightbox();
     });
 
-    // Desktop Escape shortcut
+    // Desktop keyboard shortcuts: '/' opens AI RADAR, 'Escape' closes top overlay
     document.addEventListener('keydown', (ev) => {
-      if (ev.key !== 'Escape' || !state.unlocked) return;
+      if (!state.unlocked) return;
+      const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+      const typing = tag === 'input' || tag === 'textarea' || (ev.target && ev.target.isContentEditable);
+
+      if (ev.key === '/' && !typing && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+        ev.preventDefault();
+        setAiPanelOpen(true);
+        return;
+      }
+
+      if (ev.key !== 'Escape') return;
       if (!els.lightbox.classList.contains('hidden')) {
         closeLightbox();
+      } else if (!els.aiSettingsModal.classList.contains('hidden')) {
+        closeAiSettingsModal();
+      } else if (state.aiOpen) {
+        setAiPanelOpen(false);
       } else if (!els.addModal.classList.contains('hidden') || state.pickMode) {
         exitPickMode();
       } else if (state.measureMode) {

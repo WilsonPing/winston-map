@@ -83,6 +83,9 @@
               <strong id="cnt-wishlist" class="hud-stat-val">0</strong>
             </button>
           </div>
+          <button type="button" id="btn-ai-settings" class="hud-lock-btn" title="AI 引擎配置 (BYOK)" aria-label="AI 引擎配置">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
           <button type="button" id="btn-lock" class="hud-lock-btn" title="锁定访问" aria-label="锁定访问">
             <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           </button>
@@ -113,6 +116,51 @@
         </button>
       </nav>
     </header>
+
+    <!-- Floating Left Launcher: AI RADAR Search -->
+    <button type="button" id="btn-ai-launch" class="ai-launcher hud-panel" title="唤起 AI 雷达搜索 (快捷键 /)" aria-label="AI 搜索">
+      <span class="ai-spark" aria-hidden="true">✦</span>
+      <span class="ai-launch-label">AI RADAR</span>
+      <span class="ai-launch-cn">搜索</span>
+      <kbd class="ai-kbd">/</kbd>
+    </button>
+
+    <!-- AI RADAR Tactical Search Panel -->
+    <section id="ai-panel" class="ai-panel hud-panel hidden" aria-label="AI 智能雷达搜索">
+      <div class="ai-panel-head">
+        <div class="ai-panel-title-wrap">
+          <span class="ai-spark" aria-hidden="true">✦</span>
+          <span class="ai-panel-title">AI RADAR<span class="ai-title-cn"> // 智能搜索</span></span>
+          <span id="ai-engine-badge" class="ai-engine-badge builtin">BUILT-IN</span>
+        </div>
+        <div class="ai-panel-head-acts">
+          <button type="button" id="btn-ai-clear-pins" class="mini-btn hidden" title="清除地图上的 AI 推荐标点">清除</button>
+          <button type="button" id="btn-ai-open-cfg" class="mini-btn" title="配置自有大模型 API (BYOK)">配置</button>
+          <button type="button" id="btn-ai-close" class="icon-close" aria-label="关闭 AI 搜索">✕</button>
+        </div>
+      </div>
+
+      <form id="ai-search-form" class="ai-search-form" autocomplete="off">
+        <input
+          id="ai-query-input"
+          type="search"
+          class="ai-query-input"
+          placeholder="问足迹或探索新去处，如：宁诺附近适合约会的咖啡馆..."
+          spellcheck="false"
+        />
+        <button type="submit" id="btn-ai-submit" class="mini-btn cyan">搜索</button>
+      </form>
+
+      <div class="ai-prompts" id="ai-prompts" aria-label="快捷示例提问">
+        <button type="button" class="ai-chip" data-prompt="我们去过的餐厅">我们去过的餐厅</button>
+        <button type="button" class="ai-chip" data-prompt="宁诺附近适合约会的咖啡馆">宁诺附近约会咖啡馆</button>
+        <button type="button" class="ai-chip" data-prompt="离天一广场最近的想去清单">离天一广场最近的想去</button>
+        <button type="button" class="ai-chip" data-prompt="周末宁波海边兜风去处">周末宁波海边兜风</button>
+      </div>
+
+      <div id="ai-status-bar" class="ai-status-bar hidden" aria-live="polite"></div>
+      <div id="ai-results" class="ai-results"></div>
+    </section>
 
     <!-- Floating Right Controls: Basemap Switcher + Quick Tools -->
     <div class="map-controls">
@@ -338,6 +386,58 @@
           <div class="modal-actions">
             <button type="button" id="btn-add-cancel" class="gta-btn ghost">CANCEL</button>
             <button type="submit" id="btn-add-submit" class="gta-btn inverted">SAVE BLIP // 保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- AI BYOK Settings Modal -->
+    <div id="ai-settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ai-cfg-title">
+      <div class="modal-sheet hud-panel">
+        <div class="modal-head">
+          <h2 id="ai-cfg-title" class="modal-title">AI RADAR ENGINE // 大模型增强配置</h2>
+          <button type="button" id="btn-close-ai-cfg" class="icon-close" aria-label="关闭">✕</button>
+        </div>
+        <form id="ai-cfg-form" class="add-form" autocomplete="off">
+          <div class="ai-cfg-banner">
+            <strong>双层引擎说明：</strong>不填 Key 即可使用内置免配置智能搜索（自然语言足迹检索 + 宁波/在线地理探索）；填入您自己的 OpenAI 兼容 API Key 后自动开启大模型语义理解与智能推荐，调用失败时自动平滑降级。
+          </div>
+
+          <div class="field">
+            <span class="field-label">QUICK PRESET // 快捷预设</span>
+            <div class="cat-picker" id="ai-preset-picker">
+              <button type="button" class="cat-pill" data-preset="deepseek">DeepSeek</button>
+              <button type="button" class="cat-pill" data-preset="openai">OpenAI</button>
+              <button type="button" class="cat-pill" data-preset="siliconflow">SiliconFlow</button>
+              <button type="button" class="cat-pill" data-preset="custom">自定义</button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span class="field-label">API BASE URL // 接口地址</span>
+            <input id="ai-cfg-url" type="url" placeholder="https://api.deepseek.com/v1" spellcheck="false" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">MODEL // 模型名称</span>
+            <input id="ai-cfg-model" type="text" placeholder="deepseek-chat / gpt-4o-mini" spellcheck="false" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">API KEY // 仅存本机浏览器 localStorage</span>
+            <input id="ai-cfg-key" type="password" placeholder="sk-...（留空则使用默认免配置引擎）" autocomplete="off" spellcheck="false" />
+          </label>
+
+          <div class="ai-cfg-privacy">
+            🔒 安全保证：您的 API Key 仅保存在当前设备的 <code>localStorage</code>，绝不写入公开仓库、绝不随「复制给 Winston 同步」导出。
+          </div>
+
+          <div id="ai-cfg-feedback" class="ai-cfg-feedback hidden" aria-live="polite"></div>
+
+          <div class="modal-actions ai-cfg-actions">
+            <button type="button" id="btn-ai-cfg-clear" class="gta-btn ghost">清除密钥</button>
+            <button type="button" id="btn-ai-cfg-test" class="gta-btn">测试连接</button>
+            <button type="submit" class="gta-btn inverted">保存配置</button>
           </div>
         </form>
       </div>
