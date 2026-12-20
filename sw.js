@@ -1,4 +1,4 @@
-const CACHE_NAME = 'winston-map-shell-v2-gta5';
+const CACHE_NAME = 'winston-map-shell-v3-gta5-pro';
 const SHELL_ASSETS = [
   './',
   './index.html',

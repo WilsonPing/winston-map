@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>NINGNING&amp;DOG // FOOTPRINT RADAR</title>
-  <meta name="description" content="标记去过与想去的地方，支持 GPS 两点测距与移动端快速记录" />
+  <meta name="description" content="GTA V 雷达风格情侣足迹地图，支持去过/想去记录、照片回忆、足迹回放与 GPS 测距" />
   <meta name="theme-color" content="#0b0c0e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -18,6 +18,13 @@
 <body>
   <!-- Full-bleed Map Canvas -->
   <div id="map" class="map-mode-radar" aria-label="足迹地图"></div>
+
+  <!-- Subtle Center Crosshair (visible only in Pick Mode) -->
+  <div id="radar-crosshair" class="radar-crosshair hidden" aria-hidden="true">
+    <span class="ch-h"></span>
+    <span class="ch-v"></span>
+    <span class="ch-dot"></span>
+  </div>
 
   <!-- GTA V Pause / Loading Style Password Lock Overlay -->
   <div id="lock-overlay" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
@@ -62,15 +69,16 @@
         <div class="hud-brand">
           <span class="brand-blip" aria-hidden="true"></span>
           <span class="brand-title">NINGNING&amp;DOG</span>
+          <span class="brand-edition">FOOTPRINT RADAR</span>
         </div>
 
         <div class="hud-right">
           <div class="hud-stats" id="stat-chips">
-            <button type="button" class="hud-stat visited" data-quick-status="visited" title="查看去过">
+            <button type="button" class="hud-stat visited" data-quick-status="visited" title="筛选已去过">
               <span class="hud-stat-label">VISITED</span>
               <strong id="cnt-visited" class="hud-stat-val">0</strong>
             </button>
-            <button type="button" class="hud-stat wishlist" data-quick-status="wishlist" title="查看想去">
+            <button type="button" class="hud-stat wishlist" data-quick-status="wishlist" title="筛选想去">
               <span class="hud-stat-label">WISHLIST</span>
               <strong id="cnt-wishlist" class="hud-stat-val">0</strong>
             </button>
@@ -81,45 +89,79 @@
         </div>
       </div>
 
-      <!-- Pause Menu Segmented Navigation Strip -->
+      <!-- Pause Menu Segmented Navigation Strip (5 Tabs) -->
       <nav class="hud-menu" aria-label="主功能菜单">
         <button type="button" id="tab-map" class="hud-tab active">
-          <span>MAP</span>
+          <span class="hud-tab-en">MAP</span>
+          <span class="hud-tab-cn-mob">地图</span>
         </button>
         <button type="button" id="tab-places" class="hud-tab">
-          <span>BLIPS</span>
+          <span class="hud-tab-en">BLIPS</span>
           <span class="hud-tab-cn">清单</span>
         </button>
         <button type="button" id="btn-measure" class="hud-tab" title="GPS 两点测距模式">
-          <span>GPS</span>
+          <span class="hud-tab-en">GPS</span>
           <span class="hud-tab-cn">测距</span>
         </button>
-        <button type="button" id="btn-add" class="hud-tab" title="在地图上标记新地点">
-          <span>+ PIN</span>
+        <button type="button" id="btn-replay" class="hud-tab" title="按时间轴回放足迹路线">
+          <span class="hud-tab-en">REPLAY</span>
+          <span class="hud-tab-cn">回放</span>
+        </button>
+        <button type="button" id="btn-add" class="hud-tab" title="搜索地名或点击地图标记新地点">
+          <span class="hud-tab-en">+ PIN</span>
           <span class="hud-tab-cn">标记</span>
         </button>
       </nav>
     </header>
 
-    <!-- Floating Right Controls: Basemap Switcher + Fit All -->
+    <!-- Floating Right Controls: Basemap Switcher + Quick Tools -->
     <div class="map-controls">
       <div class="layer-switch hud-panel" role="group" aria-label="切换底图">
         <button type="button" class="layer-btn active" data-layer="radar">RADAR</button>
         <button type="button" class="layer-btn" data-layer="satellite">SATELLITE</button>
         <button type="button" class="layer-btn" data-layer="atlas">ATLAS</button>
       </div>
-      <button type="button" id="btn-fit" class="hud-sq-btn hud-panel" title="总览全部足迹" aria-label="总览全部足迹">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/><circle cx="12" cy="12" r="2.2"/></svg>
-      </button>
+      <div class="map-tools-col">
+        <button type="button" id="btn-fit" class="hud-sq-btn hud-panel" title="总览全部足迹" aria-label="总览全部足迹">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/><circle cx="12" cy="12" r="2.2"/></svg>
+        </button>
+        <button type="button" id="btn-labels" class="hud-sq-btn hud-panel" title="常显/隐藏地点名称标签" aria-label="切换地点名称标签" aria-pressed="false">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h14"/><circle cx="19" cy="12" r="2"/></svg>
+        </button>
+        <button type="button" id="btn-zoom-in" class="hud-sq-btn hud-panel" title="放大地图" aria-label="放大地图">
+          <svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button type="button" id="btn-zoom-out" class="hud-sq-btn hud-panel" title="缩小地图" aria-label="缩小地图">
+          <svg class="ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
     </div>
 
-    <!-- Pick-on-Map Mode Hint Banner -->
-    <div id="pick-banner" class="mode-banner hud-panel hidden">
-      <div class="mode-banner-text">
-        <span class="pulse-dot"></span>
-        <span>DROP PIN // 点击地图任意位置放置新标点</span>
+    <!-- Pick-on-Map & Quick Place Search Panel -->
+    <div id="pick-banner" class="pick-panel hud-panel hidden">
+      <div class="pick-head">
+        <div class="mode-banner-text">
+          <span class="pulse-dot"></span>
+          <span>DROP PIN // 搜索地名或点击地图落点</span>
+        </div>
+        <button type="button" id="btn-cancel-pick" class="mini-btn">CANCEL</button>
       </div>
-      <button type="button" id="btn-cancel-pick" class="mini-btn">CANCEL</button>
+      <div class="pick-search-row">
+        <div class="pick-input-wrap">
+          <input
+            id="pick-search-input"
+            type="search"
+            class="pick-search-input"
+            placeholder="输入地名关键词（如：东钱湖、鼓楼、老外滩）"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" id="btn-pick-search" class="mini-btn purple">搜索</button>
+        </div>
+        <button type="button" id="btn-pick-locate" class="mini-btn" title="定位我当前的位置">📍 定位</button>
+        <button type="button" id="btn-pick-center" class="mini-btn visited" title="在准星中心位置落点">准星落点</button>
+      </div>
+      <div id="pick-results" class="pick-results hidden" role="listbox" aria-label="地点搜索结果"></div>
     </div>
 
     <!-- GPS Waypoint Measure HUD Card -->
@@ -130,6 +172,7 @@
           <span>GPS WAYPOINT</span>
         </div>
         <div class="measure-head-acts">
+          <button type="button" id="btn-measure-swap" class="mini-btn hidden" title="互换起点与终点">A↔B</button>
           <button type="button" id="btn-measure-clear" class="mini-btn purple">CLEAR</button>
           <button type="button" id="btn-measure-exit" class="mini-btn ghost">EXIT</button>
         </div>
@@ -137,11 +180,40 @@
       <div id="measure-body" class="measure-body"></div>
     </section>
 
+    <!-- Chronological Footprint Replay HUD Card -->
+    <section id="replay-card" class="replay-card hud-panel hidden" aria-live="polite">
+      <div class="replay-head">
+        <div class="replay-title">
+          <span class="replay-dot" aria-hidden="true"></span>
+          <span>MEMORY TRAIL // 足迹回放</span>
+        </div>
+        <div class="replay-head-acts">
+          <span id="replay-step-badge" class="replay-step-badge">01 / 01</span>
+          <button type="button" id="btn-replay-exit" class="mini-btn ghost">EXIT</button>
+        </div>
+      </div>
+      <div id="replay-body" class="replay-body"></div>
+      <div class="replay-controls">
+        <button type="button" id="btn-replay-prev" class="mini-btn">◀ PREV</button>
+        <button type="button" id="btn-replay-play" class="mini-btn purple">▶ PLAY</button>
+        <button type="button" id="btn-replay-next" class="mini-btn">NEXT ▶</button>
+      </div>
+    </section>
+
+    <!-- Live Radar Telemetry HUD (Coordinates + Zoom + Layer) -->
+    <div id="hud-telemetry" class="hud-telemetry hud-panel" aria-hidden="true">
+      <span id="tel-coords" class="tel-item">29.8350°N 121.5600°E</span>
+      <span class="tel-sep">|</span>
+      <span id="tel-zoom" class="tel-item">Z12</span>
+      <span class="tel-sep">|</span>
+      <span id="tel-layer" class="tel-item tel-mode">RADAR</span>
+    </div>
+
     <!-- Bottom Collapsible Blips Index Drawer -->
     <aside id="drawer" class="drawer hud-panel collapsed" aria-label="足迹列表">
       <button type="button" id="drawer-handle" class="drawer-handle" aria-expanded="false">
         <div class="drawer-head-row">
-          <span class="drawer-heading" id="drawer-heading">BLIPS INDEX // 0 LOCATIONS</span>
+          <span class="drawer-heading" id="drawer-heading">BLIPS INDEX // 0 处足迹</span>
           <span class="drawer-chevron" id="drawer-chevron">OPEN ▴</span>
         </div>
       </button>
@@ -149,8 +221,22 @@
       <div class="drawer-content">
         <!-- Local Staged Sync Bar -->
         <div id="local-sync-bar" class="local-sync-bar hidden">
-          <span id="local-sync-text">LOCAL STAGED: 0</span>
+          <span id="local-sync-text">LOCAL STAGED // 0</span>
           <button type="button" id="btn-copy-all-local" class="mini-btn purple">复制给 WINSTON 同步</button>
+        </div>
+
+        <!-- Search Blips Input -->
+        <div class="drawer-search-wrap">
+          <svg class="ic search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <input
+            id="drawer-search"
+            type="search"
+            class="drawer-search-input"
+            placeholder="SEARCH BLIPS // 搜索地点、分类或回忆..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" id="btn-drawer-search-clear" class="search-clear-btn hidden" aria-label="清空搜索">✕</button>
         </div>
 
         <!-- Status Filter (GTA Pause Tabs) -->
@@ -183,7 +269,7 @@
       </div>
     </aside>
 
-    <!-- Add Place Modal Sheet -->
+    <!-- Add / Edit Place Modal Sheet -->
     <div id="add-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
       <div class="modal-sheet hud-panel">
         <div class="modal-head">
@@ -231,15 +317,43 @@
           </div>
 
           <label class="field">
-            <span class="field-label">INTEL NOTE // 备注</span>
-            <textarea id="add-note" rows="2" placeholder="记录一点感受、推荐菜或计划…" maxlength="200"></textarea>
+            <span class="field-label">MEMORY NOTE // 回忆与备注</span>
+            <textarea id="add-note" rows="2" placeholder="记录一点感受、推荐菜或下次计划…" maxlength="260"></textarea>
           </label>
+
+          <!-- Optional Photo Memory Upload (Client-side compressed, stored locally) -->
+          <div class="field">
+            <span class="field-label">MEMORY PHOTO // 回忆照片（可选，本地自动压缩）</span>
+            <div class="photo-uploader">
+              <label class="photo-pick-btn mini-btn" for="add-photo-input">选择照片</label>
+              <input id="add-photo-input" type="file" accept="image/*" class="sr-only" />
+              <span id="add-photo-status" class="photo-status">未添加照片</span>
+              <button type="button" id="btn-photo-clear" class="mini-btn danger hidden">移除</button>
+            </div>
+            <div id="add-photo-preview-wrap" class="photo-preview-wrap hidden">
+              <img id="add-photo-preview" alt="照片预览" />
+            </div>
+          </div>
 
           <div class="modal-actions">
             <button type="button" id="btn-add-cancel" class="gta-btn ghost">CANCEL</button>
-            <button type="submit" class="gta-btn inverted">SAVE BLIP // 暂存</button>
+            <button type="submit" id="btn-add-submit" class="gta-btn inverted">SAVE BLIP // 保存</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Photo Lightbox Modal -->
+    <div id="photo-lightbox" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="照片大图">
+      <div class="lightbox-card hud-panel">
+        <div class="lightbox-head">
+          <span id="lightbox-title" class="lightbox-title">MEMORY PHOTO</span>
+          <button type="button" id="btn-lightbox-close" class="icon-close" aria-label="关闭大图">✕</button>
+        </div>
+        <div class="lightbox-img-wrap">
+          <img id="lightbox-img" alt="足迹照片" />
+        </div>
+        <div id="lightbox-meta" class="lightbox-meta"></div>
       </div>
     </div>
 
